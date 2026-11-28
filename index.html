@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client-Side JSON Formatter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #0056b3;
+        }
+        textarea, pre {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 150px;
+        }
+        pre {
+            background-color: #e9e9e9;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 50px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        input[type="file"] {
+            margin-bottom: 15px;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Client-Side JSON Formatter</h1>
+        <p>This tool formats JSON entirely within your browser. Your data never leaves your device, ensuring privacy and security.</p>
+
+        <h2>1. Paste JSON here:</h2>
+        <textarea id="jsonInput" placeholder="Paste your JSON string here..."></textarea>
+
+        <h2>2. Or upload a JSON file:</h2>
+        <input type="file" id="jsonFile" accept=".json">
+
+        <button onclick="formatJson()">Format JSON</button>
+
+        <h2>Formatted Output:</h2>
+        <pre id="jsonOutput"></pre>
+    </div>
+
+    <script>
+        function formatJson() {
+            let rawJsonString = '';
+            const outputElement = document.getElementById('jsonOutput');
+            outputElement.className = ''; // Clear previous error styles
+
+            // Prioritize text area input
+            if (document.getElementById('jsonInput').value.trim() !== '') {
+                rawJsonString = document.getElementById('jsonInput').value;
+                processAndDisplay(rawJsonString, outputElement);
+                return;
+            }
+
+            // If text area is empty, try file input
+            const fileInput = document.getElementById('jsonFile');
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+
+                reader.onload = function(event) {
+                    rawJsonString = event.target.result;
+                    processAndDisplay(rawJsonString, outputElement);
+                };
+
+                reader.onerror = function() {
+                    outputElement.textContent = 'Error reading file.';
+                    outputElement.className = 'error';
+                };
+
+                reader.readAsText(file);
+            } else {
+                outputElement.textContent = 'Please paste JSON or upload a file.';
+                outputElement.className = 'error';
+            }
+        }
+
+        function processAndDisplay(jsonString, outputElement) {
+            try {
+                // *** Core concept: JSON parsing and stringification happens entirely client-side ***
+                // The data never leaves the user's browser or device.
+                const parsedJson = JSON.parse(jsonString);
+                const formattedJson = JSON.stringify(parsedJson, null, 2); // Indent with 2 spaces for readability
+                outputElement.textContent = formattedJson;
+            } catch (e) {
+                outputElement.textContent = 'Invalid JSON: ' + e.message;
+                outputElement.className = 'error';
+            }
+        }
+    </script>
+</body>
+</html>
